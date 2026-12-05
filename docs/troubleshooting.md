@@ -296,6 +296,17 @@ the Troubleshooting section of `README.md`.
       "fix": "In a worktree run tests as `PYTHONPATH=src <main>/.venv/bin/pytest ...` (crapper and mutator already get `PYTHONPATH=src`).",
       "verification": "With PYTHONPATH=src the patched-name test imported the worktree module and passed.",
       "if_it_recurs": "Print `app.__file__` before trusting a green worktree run."
+    },
+    {
+      "id": "ci-flaky-401-cached-auth-settings",
+      "date": "2026-12-05",
+      "area": "tests (pytest-xdist), settings cache",
+      "symptom": "CI `tests` fails now and then (deploy-release run 47518777270) in `test_weekly_api_answers_503_when_storage_fails_and_409_for_a_refused_save`: POST answers `(401, Unauthorized)` instead of `(503, News storage is unavailable)`; the same commit passes in other runs.",
+      "evidence": ["Fails locally in one process after tests/unit/test_auth_stage1.py, test_web_static_assets.py or test_public_api_write_auth.py; passes alone"],
+      "cause": "`get_settings()` is `lru_cache`d. Tests that turn auth on leave the cache holding auth settings after monkeypatch restores the environment; a later test on the same xdist worker that does not clear the cache builds the app with auth on. xdist spreads tests differently per run, so it is flaky.",
+      "fix": "Autouse fixture `_fresh_settings` in tests/conftest.py clears the cache before and after every test.",
+      "verification": "The three failing orders pass; full suite with -n 8 passes.",
+      "if_it_recurs": "Look for another module-level cache (lru_cache, module globals) that a test fills from its environment."
     }
   ]
 }
