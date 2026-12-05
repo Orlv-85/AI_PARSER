@@ -825,6 +825,17 @@ def test_world_job_script_switch_on_from_env_file(tmp_path):
     assert any("ai-news world collect" in call for call in calls)
 
 
+def test_nightly_health_days_follow_the_schedule():
+    # GitHub starts scheduled runs hours late; a run at 01:38 must not check a digest due at 02:00.
+    workflow = yaml.safe_load(
+        Path(".github/workflows/nightly-health.yml").read_text(encoding="utf-8"))
+    job = next(iter(workflow["jobs"].values()))
+    commands = "\n".join(step.get("run", "") for step in job.get("steps", []))
+    assert "today=\"$(date -u -d '3 hours ago' +%F)\"" in commands
+    assert "yesterday=\"$(date -u -d '27 hours ago' +%F)\"" in commands
+    assert "date -u +%F" not in commands and "-d yesterday" not in commands
+
+
 def test_nightly_health_workflow_is_read_only():
     workflow = yaml.safe_load(
         Path(".github/workflows/nightly-health.yml").read_text(encoding="utf-8"))
