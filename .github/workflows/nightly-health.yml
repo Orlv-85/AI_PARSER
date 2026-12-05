@@ -37,8 +37,10 @@ jobs:
           set +e
           cd "$DEPLOY_APP_DIR" || exit 1
           failed=0
-          today="$(date -u +%F)"
-          yesterday="$(date -u -d yesterday +%F)"
+          # Days of the last 03:00 UTC slot: GitHub may start a scheduled run hours late,
+          # and after midnight the 02:00 digest of the new "yesterday" is not due yet.
+          today="$(date -u -d '3 hours ago' +%F)"
+          yesterday="$(date -u -d '27 hours ago' +%F)"
 
           collection_status="$(docker exec ai-news-app python -c '
           from app.storage.db import SessionLocal

@@ -87,8 +87,10 @@ flowchart LR
   e-mails the failure, when collection is paused, today's fetch did not finish, yesterday's digest
   is not published with a scope of at least 5, or yesterday's daily-signals report in
   `logs/daily-digest.log` is missing, has a state other than `ok` (`cap_reached`,
-  `deadline_reached`, ...) or a skipped brief. Tests: `test_nightly_health_workflow_is_read_only`,
-  `test_nightly_health_flags_signals_stopped_by_a_limit`.
+  `deadline_reached`, ...) or a skipped brief. "Today" is the UTC day of the last 03:00 UTC slot
+  (`date -u -d '3 hours ago'`), so a run GitHub starts late, between 00:00 and 03:00 UTC, checks
+  the day it was scheduled for. Tests: `test_nightly_health_workflow_is_read_only`,
+  `test_nightly_health_flags_signals_stopped_by_a_limit`, `test_nightly_health_days_follow_the_schedule`.
 - The first summary request (`grounded_summary`, attempt 0) carries the rule tagged
   `SUMMARY_PROMPT_VERSION`: every name, number, role, product and attribution in a sentence appears
   in its own quote, and a claim is attributed only to a speaker its quote names. The repair requests

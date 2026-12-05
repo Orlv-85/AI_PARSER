@@ -195,7 +195,9 @@ collection is not paused, today's fetch log contains `fetch_run_finished`, yeste
 is published with scope at least `MIN_DIGEST_SCOPE` (5), and yesterday's daily-signals run in
 `logs/daily-digest.log` ended with state `ok` and no skipped brief (a stop on
 `AINEWS_DAILY_SIGNALS_MAX_USD`, the call cap or the deadline fails the check). Run it by hand with
-`gh workflow run nightly-health.yml`. GitHub emails scheduled workflow failures to the user who
+`gh workflow run nightly-health.yml`. Today and yesterday are counted from the last 03:00 UTC
+slot, so a late scheduled run (GitHub delays them by hours) does not fail on a digest not yet due.
+GitHub emails scheduled workflow failures to the user who
 last changed its cron line.
 
 The tag deploy copies `DS_API_KEY` from GitHub Actions repository secrets into
